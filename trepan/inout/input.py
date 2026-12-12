@@ -88,7 +88,10 @@ class DebuggerUserInput(Mbase.DebuggerInputBase):
         return
 
     def close(self):
-        self.input.close()
+        try:
+            self.input.close()
+        except Exception:
+            pass
         self.closed = True
         return
 

@@ -1,6 +1,4 @@
-# -*- coding: utf-8 -*-
-#
-#   Copyright (C) 2009-2010, 2013-2015,
+#   Copyright (C) 2009-2010, 2013-2016,
 #   2017-2018, 2020, 2023-2025 Rocky Bernstein <rocky@gnu.org>
 #
 #   This program is free software: you can redistribute it and/or modify
@@ -20,7 +18,6 @@
 import atexit
 import os.path as osp
 import pathlib
-
 from os import environ
 
 from trepan.clifns import default_configfile
@@ -64,7 +61,9 @@ class UserInterface(TrepanInterface):
     """Interface when communicating with the user in the same
     process as the debugged program."""
 
-    def __init__(self, inp=None, out=None, opts={}):
+    def __init__(self, inp=None, out=None, opts=None):
+        if opts is None:
+            opts = {}
         self.user_opts = DEFAULT_USER_SETTINGS.copy()
         self.user_opts.update(opts)
 
@@ -80,12 +79,11 @@ class UserInterface(TrepanInterface):
             if self.complete is not None:
                 parse_and_bind("tab: complete")
                 set_completer(self.complete)
-                pass
             self.histfile = self.user_opts["histfile"]
             if self.histfile:
                 try:
                     read_history_file(self.histfile)
-                except IOError:
+                except OSError:
                     pass
                 except Exception:
                     # PyPy read_history_file fails
@@ -95,7 +93,6 @@ class UserInterface(TrepanInterface):
                 except Exception:
                     pass
                 atexit.register(self.user_write_history_file)
-                pass
         return
 
     def user_write_history_file(self):
@@ -109,7 +106,6 @@ class UserInterface(TrepanInterface):
             self.output.close()
         except Exception:
             pass
-        return
 
     def confirm(self, prompt: str, default: bool) -> bool:
         """Called when a dangerous action is about to be done, to make
@@ -120,7 +116,6 @@ class UserInterface(TrepanInterface):
             prompt += "? (Y or n) "
         else:
             prompt += "? (N or y) "
-            pass
         while True:
             try:
                 reply = self.readline(prompt)
@@ -133,8 +128,6 @@ class UserInterface(TrepanInterface):
                 return False
             else:
                 self.msg("Please answer y or n.")
-                pass
-            pass
         return default
 
     def msg(self, msg):
@@ -151,19 +144,14 @@ class UserInterface(TrepanInterface):
 
     def errmsg(self, msg, prefix="** "):
         """Common routine for reporting debugger error messages."""
-        return self.msg("%s%s" % (prefix, msg))
+        return self.msg(f"{prefix}{msg}")
 
     def finalize(self, last_wishes=None):
         # This routine gets called multiple times.
-        # We hard-code the close() function here.
         try:
-            self.msg("%s: That's all, folks..." % self.debugger_name)
+            self.msg(f"{self.debugger_name}: That's all, folks...")
         except Exception:
             pass
-        else:
-            self.close()
-            pass
-        return
 
     def read_command(self, prompt=""):
         line = self.readline(prompt)
@@ -171,16 +159,14 @@ class UserInterface(TrepanInterface):
         return line
 
     def readline(self, prompt="", add_to_history=True):
-        if not self.readline == "prompt_toolkit":
+        if self.readline != "prompt_toolkit":
             self.output.flush()
-            pass
         return self.input.readline(prompt=prompt)
 
     def warnmsg(self, msg, prefix="* "):
         """Common routine for reporting debugger warning messages."""
-        return self.msg("%s%s" % (prefix, msg))
+        return self.msg(f"{prefix}{msg}")
 
-    pass
 
 
 # Demo
@@ -196,11 +182,8 @@ if __name__ == "__main__":
         except EOFError:
             print("No input EOF: ")
         else:
-            print("You typed: %s" % line)
-            pass
+            print(f"You typed: {line}")
         line = intf.confirm("Are you sure", False)
-        print("You typed: %s" % line)
+        print(f"You typed: {line}")
         line = intf.confirm("Are you not sure", True)
-        print("You typed: %s" % line)
-        pass
-    pass
+        print(f"You typed: {line}")

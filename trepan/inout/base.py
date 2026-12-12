@@ -1,6 +1,4 @@
-# -*- coding: utf-8 -*-
-#
-#   Copyright (C) 2009, 2014-2015, 2020, 2023-2024 Rocky Bernstein
+#   Copyright (C) 2009, 2014-2015, 2020, 2023-2024, 2026 Rocky Bernstein
 #   <rocky@gnu.org>
 #
 #   This program is free software: you can redistribute it and/or modify
@@ -37,13 +35,10 @@ class DebuggerInputBase(metaclass=ABCMeta):
 
     def __init__(self, inp=None, opts=None):
         self.input = None
-        return
 
     def close(self):
         if self.input:
             self.input.close()
-            pass
-        return
 
     def use_history(self):
         return False
@@ -64,21 +59,16 @@ class DebuggerInputBase(metaclass=ABCMeta):
         """
         raise NotImplementedError(NotImplementedMessage)
 
-    pass
-
 
 class DebuggerInOutBase(metaclass=ABCMeta):
     """This is an abstract class that specifies debugger output."""
 
     def __init__(self, out=None, opts=None):
         self.output = None
-        return
 
     def close(self):
         if self.output:
             self.output.close()
-            pass
-        return
 
     def flush(self):
         raise NotImplementedError(NotImplementedMessage)
@@ -93,10 +83,7 @@ class DebuggerInOutBase(metaclass=ABCMeta):
         """used to write to a debugger that is connected to this
         server; `str' written will have a newline added to it
         """
-        self.write("%s\n" % msg)
-        return
-
-    pass
+        self.write(f"{msg}\n")
 
 
 class TrepanInOutBase(metaclass=ABCMeta):
@@ -106,13 +93,10 @@ class TrepanInOutBase(metaclass=ABCMeta):
 
     def __init__(self, inout=None, opts=None):
         self.inout = None
-        return
 
     def close(self):
         if self.inout:
             self.inout.close()
-            pass
-        return
 
     def flush(self):
         raise NotImplementedError(NotImplementedMessage)
@@ -143,10 +127,7 @@ class TrepanInOutBase(metaclass=ABCMeta):
         """used to write to a debugger that is connected to this
         server; `str' written will have a newline added to it
         """
-        self.write("%s\n" % msg)
-        return
-
-    pass
+        self.write(f"{msg}\n")
 
 
 # Demo
@@ -154,17 +135,11 @@ if __name__ == "__main__":
 
     class MyInput(DebuggerInputBase):
         def open(self, inp, opts=None):
-            print("open(%s) called" % inp)
-            pass
-
-        pass
+            print(f"open({inp}) called")
 
     class MyOutput(DebuggerInOutBase):
         def writeline(self, s):
             print("writeline:", s)
-            pass
-
-        pass
 
     inp = MyInput()
     inp.open("foo")
@@ -175,4 +150,3 @@ if __name__ == "__main__":
         out.write("foo")
     except NotImplementedError:
         print("Ooops. Forgot to implement write()")
-        pass
